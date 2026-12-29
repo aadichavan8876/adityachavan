@@ -121,14 +121,40 @@ async function callOpenAI(messages, { json = false, maxTokens = 700, temperature
   return text;
 }
 
+function formatProjectDetail(project) {
+  const header = project.url
+    ? `**${project.title}** (${project.duration}) — ${project.url}`
+    : `**${project.title}** (${project.duration})`;
+  const tagsLine = Array.isArray(project.tags) && project.tags.length
+    ? `- **Tech / Focus:** ${project.tags.join(", ")}`
+    : "";
+  const bullets = project.points.map((pt) => `- ${pt}`).join("\n");
+  return [
+    header,
+    project.overview,
+    tagsLine,
+    bullets,
+    `**Outcome:** ${project.outcome}`
+  ].filter(Boolean).join("\n");
+}
+
 function localChatFallback(message) {
   const q = message.toLowerCase();
+  const [dealerProject, meeraProject] = resume.projects;
 
-  if (/(hello|hi|hey|good morning|good afternoon|good evening|who are you)/.test(q)) {
+  if (/\b(hello|hi|hey|good morning|good afternoon|good evening|who are you)\b/.test(q)) {
     return (
       `Hi! I'm the AI assistant for **${resume.name}**, a **${resume.role}** based in ${resume.location}.\n\n` +
       `You can ask me about his skills (C#, ASP.NET Core, SQL Server), experience at CodeReach Software and Meera Associates, his Dealer Client Management System project, education, certifications, or contact details.`
     );
+  }
+
+  if (/(dealer|sales|order|purchase|crm|main project|first project)/.test(q)) {
+    return formatProjectDetail(dealerProject);
+  }
+
+  if (/(meeraassociates|pre-ipo|unlisted|web platform|live site|live website|live project|second project)/.test(q) || (/meera/.test(q) && /(project|website|site|platform|url|link)/.test(q))) {
+    return formatProjectDetail(meeraProject);
   }
 
   if (/(contact|email|phone|call|linkedin|github|reach|hire|location|pune|where)/.test(q)) {
@@ -139,6 +165,14 @@ function localChatFallback(message) {
       `- **Location:** ${resume.location}\n` +
       `- **LinkedIn:** linkedin.com/in/${resume.linkedin.handle}\n` +
       `- **GitHub:** github.com/${resume.github.handle}`
+    );
+  }
+
+  if (/(project|projects|portfolio|built)/.test(q)) {
+    return (
+      `Here are Aditya's featured projects:\n\n` +
+      `1. ${formatProjectDetail(dealerProject)}\n\n` +
+      `2. ${formatProjectDetail(meeraProject)}`
     );
   }
 
@@ -157,20 +191,6 @@ function localChatFallback(message) {
       `2. **${resume.experience[1].role} — ${resume.experience[1].company} (${resume.experience[1].duration})**\n` +
       `   - Developed dealer and client management functionalities with database-driven CRUD operations.\n` +
       `   - Integrated frontend interfaces with backend functionality and built search/filtering features.`
-    );
-  }
-
-  if (/(project|dealer|client|management|crm|order|sales|portfolio|built|meeraassociates|website|live)/.test(q)) {
-    const p1 = resume.projects[0];
-    const p2 = resume.projects[1];
-    return (
-      `Aditya's featured projects:\n\n` +
-      `1. **${p1.title}** (${p1.duration})\n` +
-      `   - ${p1.overview}\n` +
-      `   - **Outcome:** ${p1.outcome}\n\n` +
-      `2. **${p2.title}** (${p2.duration}) — ${p2.url}\n` +
-      `   - ${p2.overview}\n` +
-      `   - **Outcome:** ${p2.outcome}`
     );
   }
 
