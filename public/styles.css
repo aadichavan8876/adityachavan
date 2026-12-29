@@ -221,18 +221,6 @@ html[data-theme="dark"] .brand-mark {
   gap: 0.5rem;
 }
 
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--warn);
-  flex-shrink: 0;
-}
-
-.delivery-pill.live .status-dot {
-  background: var(--success);
-}
-
 .icon-btn {
   display: grid;
   place-items: center;
@@ -865,20 +853,6 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
 }
 
 /* AI Tools */
-.delivery-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.34rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin-top: 1rem;
-}
-
 .ai-shell {
   overflow: hidden;
 }

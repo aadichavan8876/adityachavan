@@ -61,19 +61,8 @@ function renderMarkdownSafe(text) {
   return out.join("") || `<p>${escaped}</p>`;
 }
 
-function updateEmailStatus(email) {
-  const pill = document.getElementById("email-delivery-pill");
-  const text = document.getElementById("email-delivery-text");
-  if (!pill || !text || !email) return;
-
-  emailConfig = email;
-  if (email.configured) {
-    pill.classList.add("live");
-    text.textContent = `Direct email delivery active · ${email.recipient}`;
-  } else {
-    pill.classList.remove("live");
-    text.textContent = "Configure WEB3FORMS_ACCESS_KEY or SMTP_PASS in .env";
-  }
+function setEmailConfig(email) {
+  if (email) emailConfig = email;
 }
 
 function renderProfile(profile) {
@@ -626,7 +615,7 @@ async function init() {
     if (!res.ok) throw new Error("Failed to load profile");
     const data = await res.json();
     renderProfile(data.profile);
-    updateEmailStatus(data.email);
+    setEmailConfig(data.email);
   } catch (err) {
     console.error("Profile fetch error:", err);
   }
