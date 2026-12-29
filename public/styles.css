@@ -221,20 +221,6 @@ html[data-theme="dark"] .brand-mark {
   gap: 0.5rem;
 }
 
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
 .status-dot {
   width: 6px;
   height: 6px;
@@ -243,7 +229,6 @@ html[data-theme="dark"] .brand-mark {
   flex-shrink: 0;
 }
 
-.status-pill.live .status-dot,
 .delivery-pill.live .status-dot {
   background: var(--success);
 }
@@ -1412,10 +1397,6 @@ a.contact-item:hover strong {
 
   .highlight-box:last-child {
     border-bottom: none;
-  }
-
-  .status-pill {
-    display: none;
   }
 
   .chat-form {

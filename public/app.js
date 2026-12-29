@@ -61,20 +61,6 @@ function renderMarkdownSafe(text) {
   return out.join("") || `<p>${escaped}</p>`;
 }
 
-function updateAIStatus(ai) {
-  const pill = document.getElementById("ai-status-pill");
-  const pillText = document.getElementById("ai-status-text");
-
-  if (!ai || !pill || !pillText) return;
-  if (ai.mode === "live") {
-    pill.classList.add("live");
-    pillText.textContent = `${ai.provider} Live`;
-  } else {
-    pill.classList.remove("live");
-    pillText.textContent = "Local AI Mode";
-  }
-}
-
 function updateEmailStatus(email) {
   const pill = document.getElementById("email-delivery-pill");
   const text = document.getElementById("email-delivery-text");
@@ -334,7 +320,6 @@ async function sendChatMessage(text) {
 
     thinkingBubble.querySelector(".bubble-meta").textContent = data.provider || "Assistant";
     thinkingBubble.querySelector(".bubble-body").innerHTML = renderMarkdownSafe(data.reply);
-    updateAIStatus(data);
   } catch (err) {
     thinkingBubble.querySelector(".bubble-body").innerHTML =
       `<p style="color: var(--danger);">${escapeHtml(err.message)}</p>`;
@@ -368,8 +353,6 @@ async function runJobMatch() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Analysis failed");
-
-    updateAIStatus(data);
 
     const matchedHtml = data.matchedSkills.length
       ? data.matchedSkills.map((s) => `<span class="tag tag-match">${escapeHtml(s)}</span>`).join("")
@@ -439,8 +422,6 @@ async function runEmailDraft(e) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Failed to generate email");
-
-    updateAIStatus(data);
 
     const mailtoUrl = `mailto:${encodeURIComponent(profileEmail)}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(data.body)}`;
 
@@ -645,7 +626,6 @@ async function init() {
     if (!res.ok) throw new Error("Failed to load profile");
     const data = await res.json();
     renderProfile(data.profile);
-    updateAIStatus(data.ai);
     updateEmailStatus(data.email);
   } catch (err) {
     console.error("Profile fetch error:", err);
