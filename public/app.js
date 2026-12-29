@@ -16,13 +16,6 @@ Must have:
 - Unit testing with xUnit or NUnit.`
 };
 
-const ROLES = [
-  ".NET Developer",
-  "ASP.NET Core Engineer",
-  "SQL Server & Backend Dev",
-  "RESTful API Developer"
-];
-
 const chatHistory = [];
 let profileEmail = "aadichavan8876@gmail.com";
 let emailConfig = { configured: false, method: "none", recipient: profileEmail, web3formsKey: null };
@@ -59,7 +52,7 @@ function renderMarkdownSafe(text) {
       if (line) {
         const formatted = line
           .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/`([^`]+)`/g, "<code class=\"mono\">$1</code>");
+          .replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
         out.push(`<p>${formatted}</p>`);
       }
     }
@@ -96,50 +89,23 @@ function updateEmailStatus(email) {
   emailConfig = email;
   if (email.configured) {
     pill.classList.add("live");
-    text.textContent = `Auto Email Delivery Active → ${email.recipient}`;
+    text.textContent = `Direct email delivery active · ${email.recipient}`;
   } else {
     pill.classList.remove("live");
-    text.textContent = "Add WEB3FORMS_ACCESS_KEY or SMTP_PASS in .env";
+    text.textContent = "Configure WEB3FORMS_ACCESS_KEY or SMTP_PASS in .env";
   }
-}
-
-function bindSpotlightCards(root = document) {
-  root.querySelectorAll(".spotlight-card").forEach((card) => {
-    if (card.dataset.spotlightBound) return;
-    card.dataset.spotlightBound = "1";
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
-    });
-  });
-}
-
-let revealObserver;
-function observeReveals(root = document) {
-  if (!revealObserver) {
-    revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in-view");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-  }
-  root.querySelectorAll(".reveal:not(.in-view)").forEach((el) => revealObserver.observe(el));
 }
 
 function renderProfile(profile) {
   profileEmail = profile.email || profileEmail;
 
-  const titleEl = document.getElementById("hero-name");
-  titleEl.innerHTML = `Hi, I'm <span class="gradient-text">${escapeHtml(profile.name)}</span>`;
+  document.getElementById("hero-name").textContent = profile.name;
   document.getElementById("hero-location").textContent = profile.location;
   document.getElementById("hero-summary").textContent = profile.summary;
+  const roleEl = document.getElementById("hero-role");
+  if (roleEl && profile.role) {
+    roleEl.textContent = `${profile.role} · ASP.NET Core & SQL Server`;
+  }
 
   const phoneEl = document.getElementById("hero-phone");
   phoneEl.textContent = profile.phone;
@@ -180,80 +146,64 @@ function renderProfile(profile) {
     )
     .join("");
 
-  // Skills
-  const skillsGrid = document.getElementById("skills-grid");
-  skillsGrid.innerHTML = profile.skills
-    .map(
-      (group) => `
-      <article class="skill-card glass spotlight-card reveal">
-        <h3><span class="skill-dot" aria-hidden="true"></span>${escapeHtml(group.category)}</h3>
-        <div class="chip-group">
-          ${group.items.map((item) => `<span class="tag">${escapeHtml(item)}</span>`).join("")}
-        </div>
-      </article>`
-    )
-    .join("");
-
   // Experience
-  const expList = document.getElementById("experience-list");
-  expList.innerHTML = profile.experience
+  document.getElementById("experience-list").innerHTML = profile.experience
     .map(
       (exp) => `
-      <article class="exp-card glass spotlight-card reveal">
-        <div class="exp-head">
-          <div>
-            <h3>${escapeHtml(exp.role)}</h3>
-            <div class="exp-company">${escapeHtml(exp.company)}</div>
-            <div class="small muted">${escapeHtml(exp.focus)}</div>
-          </div>
-          <span class="badge-accent">${escapeHtml(exp.duration)}</span>
+      <article class="exp-card card">
+        <div class="exp-meta">
+          <div class="exp-company">${escapeHtml(exp.company)}</div>
+          <div class="exp-duration">${escapeHtml(exp.duration)}</div>
+          <div class="exp-focus">${escapeHtml(exp.focus)}</div>
         </div>
-        <ul class="exp-points">
-          ${exp.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
-        </ul>
+        <div class="exp-body">
+          <h3>${escapeHtml(exp.role)}</h3>
+          <ul class="exp-points">
+            ${exp.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
+          </ul>
+        </div>
       </article>`
     )
     .join("");
 
   // Projects
-  const projGrid = document.getElementById("projects-grid");
-  projGrid.innerHTML = profile.projects
+  document.getElementById("projects-grid").innerHTML = profile.projects
     .map((p) => {
       const liveBtn = p.url
-        ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm project-live-link">
+        ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
             ${escapeHtml(p.urlLabel || "Visit Live Site")} ↗
           </a>`
         : "";
 
       const archSteps = Array.isArray(p.architecture) ? p.architecture : [];
       const archHtml = archSteps.length
-        ? `<aside class="arch-panel" aria-label="System flow overview">
-            <div class="arch-title mono">system.architecture</div>
+        ? `<aside class="arch-panel" aria-label="System architecture">
+            <div class="arch-title">Architecture</div>
             ${archSteps
               .map(
                 (step, i) => `
-                ${i > 0 ? `<div class="arch-arrow">↓</div>` : ""}
-                <div class="arch-node">${escapeHtml(step.title)}<div class="small muted">${escapeHtml(step.sub)}</div></div>`
+                ${i > 0 ? `<div class="arch-arrow" aria-hidden="true">↓</div>` : ""}
+                <div class="arch-node">${escapeHtml(step.title)}<div class="arch-sub">${escapeHtml(step.sub)}</div></div>`
               )
               .join("")}
           </aside>`
         : "";
 
       return `
-      <article class="project-card glass spotlight-card reveal">
+      <article class="project-card card">
         <div>
           <div class="project-head">
             <div>
-              <span class="small muted">${escapeHtml(p.category)}</span>
+              <span class="project-category">${escapeHtml(p.category)}</span>
               <h3>${escapeHtml(p.title)}</h3>
             </div>
             <div class="project-head-meta">
-              <span class="badge-accent">Duration: ${escapeHtml(p.duration)}</span>
+              <span class="badge">${escapeHtml(p.duration)}</span>
               ${liveBtn}
             </div>
           </div>
-          <p class="muted">${escapeHtml(p.overview)}</p>
-          <div class="chip-group" style="margin-bottom: 1rem;">
+          <p class="project-overview">${escapeHtml(p.overview)}</p>
+          <div class="chip-group project-tags">
             ${p.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
           </div>
           <ul class="exp-points">
@@ -266,6 +216,19 @@ function renderProfile(profile) {
         ${archHtml}
       </article>`;
     })
+    .join("");
+
+  // Skills
+  document.getElementById("skills-grid").innerHTML = profile.skills
+    .map(
+      (group) => `
+      <article class="skill-card card">
+        <h3>${escapeHtml(group.category)}</h3>
+        <div class="chip-group">
+          ${group.items.map((item) => `<span class="tag">${escapeHtml(item)}</span>`).join("")}
+        </div>
+      </article>`
+    )
     .join("");
 
   // Education
@@ -294,44 +257,6 @@ function renderProfile(profile) {
       </li>`
     )
     .join("");
-
-  bindSpotlightCards();
-  observeReveals();
-}
-
-function startRoleTypewriter() {
-  const el = document.getElementById("hero-role-typed");
-  if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  let roleIdx = 0;
-  let charIdx = ROLES[0].length;
-  let deleting = true;
-
-  function tick() {
-    const current = ROLES[roleIdx];
-    if (deleting) {
-      charIdx -= 1;
-      el.textContent = current.slice(0, charIdx);
-      if (charIdx === 0) {
-        deleting = false;
-        roleIdx = (roleIdx + 1) % ROLES.length;
-        setTimeout(tick, 320);
-        return;
-      }
-      setTimeout(tick, 38);
-    } else {
-      charIdx += 1;
-      el.textContent = current.slice(0, charIdx);
-      if (charIdx === current.length) {
-        deleting = true;
-        setTimeout(tick, 2200);
-        return;
-      }
-      setTimeout(tick, 68);
-    }
-  }
-
-  setTimeout(tick, 2000);
 }
 
 function initScrollUI() {
@@ -352,7 +277,7 @@ function initScrollUI() {
 
       let activeId = sections[0]?.id;
       for (const sec of sections) {
-        if (sec.getBoundingClientRect().top <= 140) {
+        if (sec.getBoundingClientRect().top <= 130) {
           activeId = sec.id;
         }
       }
@@ -380,7 +305,7 @@ function appendChatMessage(role, content, metaLabel) {
   const bubble = document.createElement("div");
   bubble.className = `chat-bubble ${role}`;
   bubble.innerHTML = `
-    <div class="bubble-meta">${escapeHtml(metaLabel || (role === "user" ? "You" : "AI Assistant"))}</div>
+    <div class="bubble-meta">${escapeHtml(metaLabel || (role === "user" ? "You" : "Assistant"))}</div>
     <div class="bubble-body">${role === "user" ? escapeHtml(content) : renderMarkdownSafe(content)}</div>
   `;
   container.appendChild(bubble);
@@ -398,7 +323,7 @@ async function sendChatMessage(text) {
   sendBtn.disabled = true;
 
   appendChatMessage("user", trimmed, "You");
-  const thinkingBubble = appendChatMessage("assistant", "Thinking…", "AI Assistant");
+  const thinkingBubble = appendChatMessage("assistant", "Thinking…", "Assistant");
 
   try {
     const res = await fetch("/api/ai/chat", {
@@ -413,7 +338,7 @@ async function sendChatMessage(text) {
     chatHistory.push({ role: "assistant", content: data.reply });
     if (chatHistory.length > 10) chatHistory.splice(0, chatHistory.length - 10);
 
-    thinkingBubble.querySelector(".bubble-meta").textContent = data.provider || "AI Assistant";
+    thinkingBubble.querySelector(".bubble-meta").textContent = data.provider || "Assistant";
     thinkingBubble.querySelector(".bubble-body").innerHTML = renderMarkdownSafe(data.reply);
     updateAIStatus(data);
   } catch (err) {
@@ -470,7 +395,7 @@ async function runJobMatch() {
           <span>${Number(data.score) || 0}%</span>
         </div>
         <div>
-          <span class="badge-accent">${escapeHtml(data.fitLabel)}</span>
+          <span class="badge">${escapeHtml(data.fitLabel)}</span>
           <p class="small muted" style="margin: 0.35rem 0 0;">Powered by ${escapeHtml(data.provider)}</p>
         </div>
       </div>
@@ -529,11 +454,11 @@ async function runEmailDraft(e) {
       <div class="email-preview-box">
         <div class="small muted">Generated via ${escapeHtml(data.provider)}</div>
         <div>
-          <div class="small muted" style="margin-bottom: 0.2rem;">Subject</div>
+          <div class="small muted" style="margin-bottom: 0.25rem;">Subject</div>
           <div class="email-subject">${escapeHtml(data.subject)}</div>
         </div>
         <div>
-          <div class="small muted" style="margin-bottom: 0.2rem;">Body</div>
+          <div class="small muted" style="margin-bottom: 0.25rem;">Body</div>
           <div class="email-body">${escapeHtml(data.body)}</div>
         </div>
         <div class="email-actions">
@@ -547,7 +472,7 @@ async function runEmailDraft(e) {
       const fullText = `Subject: ${data.subject}\n\n${data.body}`;
       try {
         await navigator.clipboard.writeText(fullText);
-        ev.currentTarget.textContent = "Copied!";
+        ev.currentTarget.textContent = "Copied";
         setTimeout(() => {
           ev.currentTarget.textContent = "Copy Email";
         }, 1800);
@@ -559,7 +484,7 @@ async function runEmailDraft(e) {
     errEl.textContent = err.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = "Generate Outreach Email";
+    btn.textContent = "Generate Email Draft";
   }
 }
 
@@ -577,7 +502,6 @@ async function submitContactForm(e) {
   btn.textContent = "Sending…";
 
   try {
-    // When Web3Forms is configured, submit directly from the browser (Web3Forms blocks server-side Node fetch via WAF)
     if (emailConfig.method === "web3forms" && emailConfig.web3formsKey) {
       const savePromise = fetch("/api/contact", {
         method: "POST",
@@ -610,14 +534,13 @@ async function submitContactForm(e) {
 
       statusEl.innerHTML = `
         <div class="feedback-box ok">
-          <strong>✓ Email Sent Automatically</strong><br>
+          <strong>Email sent</strong><br>
           Your message has been delivered to ${escapeHtml(emailConfig.recipient)}.
         </div>`;
       e.target.reset();
       return;
     }
 
-    // Fallback: server-side SMTP (or local save if not configured)
     const res = await fetch("/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -629,14 +552,14 @@ async function submitContactForm(e) {
     if (data.emailSent) {
       statusEl.innerHTML = `
         <div class="feedback-box ok">
-          <strong>✓ Email Sent Automatically</strong><br>
+          <strong>Email sent</strong><br>
           ${escapeHtml(data.message)}
         </div>`;
       e.target.reset();
     } else {
       statusEl.innerHTML = `
         <div class="feedback-box warn">
-          <strong>⚠ Message Saved — Email Not Sent Yet</strong><br>
+          <strong>Message saved</strong><br>
           ${escapeHtml(data.message)}
         </div>`;
     }
@@ -653,7 +576,7 @@ async function submitContactForm(e) {
 
 function initTheme() {
   const saved = localStorage.getItem("portfolio-theme");
-  const theme = saved === "light" || saved === "dark" ? saved : "dark";
+  const theme = saved === "light" || saved === "dark" ? saved : "light";
   document.documentElement.setAttribute("data-theme", theme);
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -668,9 +591,6 @@ async function init() {
   document.getElementById("year").textContent = new Date().getFullYear();
   initTheme();
   initScrollUI();
-  bindSpotlightCards();
-  observeReveals();
-  startRoleTypewriter();
 
   // Mobile nav
   const mobileBtn = document.getElementById("mobile-menu-btn");
@@ -705,8 +625,8 @@ async function init() {
     container.innerHTML = "";
     appendChatMessage(
       "assistant",
-      "Conversation reset! Ask me anything about Aditya's .NET skills, experience, Dealer Client Management System project, education, or contact info.",
-      "AI Assistant"
+      "Conversation reset. Ask anything about Aditya's .NET skills, experience, Dealer Client Management System project, education, or contact info.",
+      "Assistant"
     );
   });
   document.querySelectorAll("[data-prompt]").forEach((chip) => {
