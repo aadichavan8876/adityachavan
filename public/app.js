@@ -64,20 +64,14 @@ function renderMarkdownSafe(text) {
 function updateAIStatus(ai) {
   const pill = document.getElementById("ai-status-pill");
   const pillText = document.getElementById("ai-status-text");
-  const banner = document.getElementById("ai-mode-banner");
-  const detail = document.getElementById("ai-mode-detail");
 
-  if (!ai) return;
+  if (!ai || !pill || !pillText) return;
   if (ai.mode === "live") {
     pill.classList.add("live");
-    banner.classList.add("live");
     pillText.textContent = `${ai.provider} Live`;
-    detail.textContent = `Live AI: ${ai.provider} (${ai.model})`;
   } else {
     pill.classList.remove("live");
-    banner.classList.remove("live");
     pillText.textContent = "Local AI Mode";
-    detail.textContent = "Local Resume AI (add GEMINI_API_KEY in .env for live AI)";
   }
 }
 

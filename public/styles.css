@@ -244,7 +244,6 @@ html[data-theme="dark"] .brand-mark {
 }
 
 .status-pill.live .status-dot,
-.ai-mode-banner.live .status-dot,
 .delivery-pill.live .status-dot {
   background: var(--success);
 }
@@ -881,7 +880,6 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
 }
 
 /* AI Tools */
-.ai-mode-banner,
 .delivery-pill {
   display: inline-flex;
   align-items: center;
@@ -893,9 +891,6 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-muted);
-}
-
-.delivery-pill {
   margin-top: 1rem;
 }
 
